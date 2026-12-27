@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orthodontic Records Retention Calculator | BOS Guidance</title>
+  <style>
+    :root {
+      --primary: #0d6efd;
+      --bg: #f8f9fa;
+      --card: #ffffff;
+      --text: #212529;
+      --muted: #6c757d;
+      --border: #dee2e6;
+      --success: #198754;
+      --warning: #fd7e14;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 1.5rem;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 0.25rem;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      font-size: 0.9rem;
+    }
+    select, input[type="date"] {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      background: #fff;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 560px) {
+      .row { grid-template-columns: 1fr; }
+    }
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.7rem 1.4rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+    button:hover { filter: brightness(1.08); }
+    #result {
+      display: none;
+    }
+    #result.show { display: block; }
+    .result-date {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--success);
+      margin: 0.5rem 0 1rem;
+    }
+    .note {
+      background: #fff3cd;
+      border-left: 4px solid var(--warning);
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+    }
+    .disclaimer {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+    ul.guidance {
+      margin: 0.5rem 0 0;
+      padding-left: 1.2rem;
+      font-size: 0.9rem;
+    }
+    a { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Orthodontic Records Retention Calculator</h1>
+    <p class="subtitle">Based on British Orthodontic Society (BOS) <em>Orthodontic Records: Collection and Management</em> guidance and NHS Records Management Code of Practice.</p>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <label for="jurisdiction">Jurisdiction</label>
+          <select id="jurisdiction">
+            <option value="ew">England &amp; Wales</option>
+            <option value="scotland">Scotland</option>
+            <option value="ni">Northern Ireland</option>
+          </select>
+        </div>
+        <div>
+          <label for="patientType">Patient type</label>
+          <select id="patientType">
+            <option value="adult">Adult</option>
+            <option value="child">Child / Young person</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="lastDate">Date of last attendance / end of treatment</label>
+          <input type="date" id="lastDate" />
+        </div>
+        <div id="dobGroup" style="display:none;">
+          <label for="dob">Patient date of birth</label>
+          <input type="date" id="dob" />
+        </div>
+      </div>
+
+      <button id="calcBtn">Calculate retention end date</button>
+    </div>
+
+    <div class="card" id="result">
+      <h2 style="margin-top:0;font-size:1.15rem;">Recommended minimum retention until</h2>
+      <div class="result-date" id="endDate"></div>
+      <div id="details"></div>
+      <div class="note">
+        <strong>Important:</strong> This is a simplified implementation of published guidance only.
+        Always apply clinical judgement, check current local policy, and consider complex cases,
+        litigation risk or ongoing complaints which may require longer (or indefinite) retention.
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong>Source guidance (summary):</strong></p>
+      <ul class="guidance">
+        <li><strong>England &amp; Wales</strong> (NHS Records Management Code of Practice 2021): Dental records – 15 years. Children’s records – up to 25th/26th birthday (and may need to continue until 15 years have elapsed).</li>
+        <li><strong>Scotland</strong>: Adults – 10 years. Children – 10 years or up to 25th/26th birthday, whichever is longer.</li>
+        <li><strong>Northern Ireland</strong>: Community care – Adults 11 years; Children to age 25. Hospital care – Adults 8 years; Children to age 25 or 8 years post death. Maximum period referenced as 30 years in some documents.</li>
+      </ul>
+      <p style="margin-top:1rem;">
+        Original document:
+        <a href="https://www.bos.org.uk/wp-content/uploads/2022/09/Records-Advice-Sheet-13_4_22-.pdf" target="_blank" rel="noopener">BOS Records Advice Sheet</a>
+        (and later updates). This tool is unofficial and not affiliated with BOS or the NHS.
+      </p>
+      <p>© Calculator created for educational / practical use. Verify against current official guidance before destroying any records.</p>
+    </div>
+  </div>
+
+  <script>
+    const jurisdictionEl = document.getElementById('jurisdiction');
+    const patientTypeEl = document.getElementById('patientType');
+    const lastDateEl = document.getElementById('lastDate');
+    const dobEl = document.getElementById('dob');
+    const dobGroup = document.getElementById('dobGroup');
+    const resultEl = document.getElementById('result');
+    const endDateEl = document.getElementById('endDate');
+    const detailsEl = document.getElementById('details');
+
+    // Show/hide DOB field
+    patientTypeEl.addEventListener('change', () => {
+      dobGroup.style.display = patientTypeEl.value === 'child' ? 'block' : 'none';
+    });
+
+    // Default last date to today
+    lastDateEl.valueAsDate = new Date();
+
+    document.getElementById('calcBtn').addEventListener('click', calculate);
+
+    function addYears(date, years) {
+      const d = new Date(date);
+      d.setFullYear(d.getFullYear() + years);
+      return d;
+    }
+
+    function formatDate(d) {
+      return d.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function calculate() {
+      const jurisdiction = jurisdictionEl.value;
+      const isChild = patientTypeEl.value === 'child';
+      const lastDate = lastDateEl.valueAsDate;
+
+      if (!lastDate) {
+        alert('Please enter the date of last attendance / end of treatment.');
+        return;
+      }
+
+      let endDate;
+      let explanation = [];
+
+      if (jurisdiction === 'ew') {
+        // England & Wales – 15 years from last attendance
+        // Children: to 25th/26th birthday, and may need 15 years
+        const fifteenYears = addYears(lastDate, 15);
+
+        if (isChild) {
+          const dob = dobEl.valueAsDate;
+          if (!dob) {
+            alert('Please enter the patient\'s date of birth for child calculations.');
+            return;
+          }
+          // Approximate 25th birthday
+          const twentyFifth = addYears(dob, 25);
+          // Take the later of 15 years from last attendance or 25th birthday
+          endDate = fifteenYears > twentyFifth ? fifteenYears : twentyFifth;
+          explanation.push(`England & Wales guidance: dental records retained for 15 years.`);
+          explanation.push(`For children, retain at least until 25th birthday (and ensure 15 years have elapsed if later).`);
+          explanation.push(`Calculated from last attendance + 15 years = ${formatDate(fifteenYears)}.`);
+          explanation.push(`25th birthday ≈ ${formatDate(twentyFifth)}.`);
+          explanation.push(`Using the later date.`);
+        } else {
+          endDate = fifteenYears;
+          explanation.push(`England & Wales (NHS Code of Practice 2021): retain dental records for 15 years from last attendance.`);
+        }
+      } else if (jurisdiction === 'scotland') {
+        // Scotland – Adults 10 years; Children 10 years or to 25th/26th birthday (whichever longer)
+        const tenYears = addYears(lastDate, 10);
+
+        if (isChild) {
+          const dob = dobEl.valueAsDate;
+          if (!dob) {
+            alert('Please enter the patient\'s date of birth for child calculations.');
+            return;
+          }
+          const twentyFifth = addYears(dob, 25);
+          endDate = tenYears > twentyFifth ? tenYears : twentyFifth;
+          explanation.push(`Scotland: Adults – 10 years. Children – 10 years or up to 25th/26th birthday, whichever is longer.`);
+          explanation.push(`Last attendance + 10 years = ${formatDate(tenYears)}.`);
+          explanation.push(`Approx. 25th birthday = ${formatDate(twentyFifth)}.`);
+          explanation.push(`Using the later date.`);
+        } else {
+          endDate = tenYears;
+          explanation.push(`Scotland: retain General Dental Services records for adults for 10 years from last attendance.`);
+        }
+      } else if (jurisdiction === 'ni') {
+        // Northern Ireland – simplified: Community care adults 11 years, children to 25
+        // We use community care figures as default for primary care orthodontics
+        if (isChild) {
+          const dob = dobEl.valueAsDate;
+          if (!dob) {
+            alert('Please enter the patient\'s date of birth for child calculations.');
+            return;
+          }
+          endDate = addYears(dob, 25);
+          explanation.push(`Northern Ireland (community care guidance): children’s records retained to age 25.`);
+          explanation.push(`Some settings use different periods (hospital 8 years / to age 25). Maximum periods of up to 30 years are referenced in related documents.`);
+        } else {
+          endDate = addYears(lastDate, 11);
+          explanation.push(`Northern Ireland (community care): adults – 11 years from last attendance.`);
+          explanation.push(`Hospital settings may use 8 years. Check local policy.`);
+        }
+      }
+
+      endDateEl.textContent = formatDate(endDate);
+      detailsEl.innerHTML = '<ul class="guidance">' +
+        explanation.map(e => `<li>${e}</li>`).join('') +
+        '</ul>';
+
+      resultEl.classList.add('show');
+      resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  </script>
+</body>
+</html>
